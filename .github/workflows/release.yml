@@ -1,0 +1,91 @@
+name: slide-tutor-release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full git history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate immutable release identity (Tag == v<VERSION> on main)
+        run: |
+          version="$(tr -d '\r\n' < VERSION)"
+          echo "VERSION=$version"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+            test "$GITHUB_REF_NAME" = "v$version"
+          else
+            test "$GITHUB_REF" = "refs/heads/main"
+          fi
+
+  ci-gate:
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+
+  publish-release:
+    needs: [validate, ci-gate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and package release archive + SHA-256
+        run: |
+          npm run governance
+          npm run build
+          npm run package:release
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: slide-tutor-release-${{ github.sha }}
+          path: dist/release/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true
+          body: |
+            ## 多语言课件阅读助手 · Slide Tutor (${{ github.ref_name }})
+
+            开箱即用的 Antigravity 原生 MCP App 插件发布包（已包含编译好的服务端、`pdfjs` 运行时、离线 KaTeX 单文件前端、默认提示词与 Windows 转换脚本）。
+
+            ### 一键安装 / 无损更新（Windows PowerShell）
+            ```powershell
+            irm https://raw.githubusercontent.com/Lyle-0611/slide-tutor/main/scripts/install-from-release.ps1 | iex
+            ```
+            或手动下载下方 `slide-tutor-${{ github.ref_name }}.zip`，校验 `.sha256` 后解压至 `%USERPROFILE%\.gemini\config\plugins\slide-tutor\`。
+
+            > 升级仅更新插件程序文件，绝不覆盖你的 API Key、荧光笔与 `D:\SlideTutorData\热词库\`。
+          files: |
+            dist/release/slide-tutor-*.zip
+            dist/release/slide-tutor-*.zip.sha256
