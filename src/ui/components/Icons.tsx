@@ -417,3 +417,28 @@ export function IconMonitor({ size = 14, className, strokeWidth = 1.75 }: IconPr
     </svg>
   );
 }
+
+/** Solid geometric slide-deck brand mark (zero hollow neon feel) */
+export function IconBrandMark({ size = 24, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className ? `st-svg ${className}` : 'st-svg'}
+      aria-hidden="true"
+    >
+      <rect x="3" y="4" width="18" height="13" rx="2.5" fill="currentColor" fillOpacity="0.16" />
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="6.2" y="7.5" width="7.2" height="2" rx="1" fill="currentColor" />
+      <rect x="6.2" y="11.2" width="11.6" height="1.6" rx="0.8" fill="currentColor" fillOpacity="0.55" />
+      <path
+        d="M8.5 20h7M12 17v3"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

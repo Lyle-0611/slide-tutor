@@ -12,7 +12,7 @@ import {
 import { HighlightLayer, hitTestHighlight } from './HighlightLayer';
 import { SelectionPopover, type PopoverAnchor } from './SelectionPopover';
 import {
-  IconBook,
+  IconBrandMark,
   IconChevronLeft,
   IconChevronRight,
   IconFolder,
@@ -491,7 +491,7 @@ export const SlideCanvas = React.forwardRef<SlideCanvasHandle, SlideCanvasProps>
       {!pdfDoc ? (
         <div className="st-empty-stage">
           <div className="st-empty-logo">
-            <IconBook size={22} />
+            <IconBrandMark size={24} />
           </div>
           <div className="st-empty-title">多语言课件阅读助手</div>
           <p className="st-empty-desc">
