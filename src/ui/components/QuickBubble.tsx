@@ -1,5 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { cleanFastModelOutput, renderBubbleMarkdown } from '../lib/bubbleMarkdown';
+import {
+  IconArrowRight,
+  IconBolt,
+  IconCheck,
+  IconClose,
+  IconCode,
+  IconCopy,
+  IconEye,
+  IconGrip,
+  IconPin,
+  IconSliders,
+  IconSpinner,
+} from './Icons';
 
 export interface QuickBubbleState {
   x: number;
@@ -33,7 +46,7 @@ export function QuickBubble({
 }: QuickBubbleProps) {
   const [copied, setCopied] = useState(false);
   const [showRaw, setShowRaw] = useState(false);
-  const [size, setSize] = useState({ width: 430, height: 276 });
+  const [size, setSize] = useState({ width: 446, height: 288 });
   const [fontSize, setFontSize] = useState(14);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -67,10 +80,10 @@ export function QuickBubble({
     setPos((prev) => {
       if (prev && pinned) return prev;
       const maxLeft = Math.max(12, window.innerWidth - size.width - 16);
-      const maxTop = Math.max(48, window.innerHeight - size.height - 20);
+      const maxTop = Math.max(50, window.innerHeight - size.height - 24);
       return {
         x: Math.max(12, Math.min(bubble.x, maxLeft)),
-        y: Math.max(48, Math.min(bubble.y, maxTop)),
+        y: Math.max(50, Math.min(bubble.y, maxTop)),
       };
     });
   }, [bubble?.x, bubble?.y, bubble?.title]);
@@ -82,10 +95,10 @@ export function QuickBubble({
         const dx = e.clientX - dragRef.current.startX;
         const dy = e.clientY - dragRef.current.startY;
         const maxLeft = Math.max(8, window.innerWidth - 120);
-        const maxTop = Math.max(42, window.innerHeight - 60);
+        const maxTop = Math.max(44, window.innerHeight - 60);
         setPos({
           x: Math.max(8, Math.min(maxLeft, dragRef.current.origX + dx)),
-          y: Math.max(42, Math.min(maxTop, dragRef.current.origY + dy)),
+          y: Math.max(44, Math.min(maxTop, dragRef.current.origY + dy)),
         });
       } else if (resizeRef.current) {
         const dx = e.clientX - resizeRef.current.startX;
@@ -93,8 +106,8 @@ export function QuickBubble({
         const maxW = Math.max(320, Math.floor(window.innerWidth * 0.88));
         const maxH = Math.max(200, Math.floor(window.innerHeight * 0.82));
         setSize({
-          width: Math.max(260, Math.min(maxW, resizeRef.current.origW + dx)),
-          height: Math.max(160, Math.min(maxH, resizeRef.current.origH + dy)),
+          width: Math.max(280, Math.min(maxW, resizeRef.current.origW + dx)),
+          height: Math.max(170, Math.min(maxH, resizeRef.current.origH + dy)),
         });
       }
     };
@@ -143,7 +156,11 @@ export function QuickBubble({
           setDragging(true);
         }}
       >
-        <span className="st-bubble-title">⋮⋮ ⚡ {bubble.title}</span>
+        <span className="st-bubble-title">
+          <IconGrip size={13} className="st-bubble-grip" />
+          <IconBolt size={13.5} className="st-bubble-bolt" />
+          <span>{bubble.title}</span>
+        </span>
         <div className="st-bubble-meta">
           {!bubble.loading && bubble.latencyMs !== undefined && bubble.latencyMs > 0 && (
             <span className="st-bubble-badge">
@@ -168,31 +185,44 @@ export function QuickBubble({
             className={`st-mini-tool ${pinned ? 'is-active' : ''}`}
             title={pinned ? '已固定（点击课件不关闭）' : '固定气泡（方便边对照边看课件）'}
             onClick={onTogglePin}
+            aria-label={pinned ? '取消固定气泡' : '固定气泡'}
           >
-            📌
+            <IconPin size={13} />
           </button>
-          <button className="st-pop-close" onClick={onClose} title="关闭 (Esc)">
-            ×
+          <button className="st-pop-close" onClick={onClose} title="关闭 (Esc)" aria-label="关闭气泡">
+            <IconClose size={13} />
           </button>
         </div>
       </div>
 
       <div className="st-bubble-body" style={{ fontSize: `${fontSize}px` }}>
         {bubble.loading ? (
-          <div className="st-bubble-loading">正在极速生成中…</div>
+          <div className="st-bubble-skeleton">
+            <div className="st-skel-status">
+              <IconSpinner size={13} />
+              <span>正在结合课程语境极速生成…</span>
+            </div>
+            <div className="st-skel-line" style={{ width: '92%' }} />
+            <div className="st-skel-line" style={{ width: '78%' }} />
+            <div className="st-skel-line" style={{ width: '61%' }} />
+          </div>
         ) : bubble.error ? (
           <div className="st-bubble-error">
             <div>{bubble.error}</div>
-            <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+            <div className="st-bubble-error-actions">
               {bubble.errorCode === 'vision_unsupported' && bubble.canEscalate && (
                 <button className="st-btn st-btn-primary" onClick={onEscalateToAgent}>
-                  转给左侧多模态智能体精译 →
+                  <span>转给左侧多模态智能体精译</span>
+                  <IconArrowRight size={13} />
                 </button>
               )}
               <button className="st-btn st-btn-accent" onClick={onOpenFastSettings}>
-                {bubble.errorCode === 'vision_unsupported'
-                  ? '切换支持识图的模型'
-                  : '去配置极速翻译通道'}
+                <IconSliders size={13} />
+                <span>
+                  {bubble.errorCode === 'vision_unsupported'
+                    ? '切换支持识图的模型'
+                    : '去配置极速翻译通道'}
+                </span>
               </button>
             </div>
           </div>
@@ -213,7 +243,8 @@ export function QuickBubble({
             title={showRaw ? '切回美化排版与数学公式视图' : '查看原始 Markdown 文本'}
             onClick={() => setShowRaw((v) => !v)}
           >
-            {showRaw ? '排版视图' : '源码'}
+            {showRaw ? <IconEye size={13} /> : <IconCode size={13} />}
+            <span>{showRaw ? '排版视图' : '源码'}</span>
           </button>
           <button
             className="st-pop-btn"
@@ -223,7 +254,8 @@ export function QuickBubble({
               setTimeout(() => setCopied(false), 1400);
             }}
           >
-            {copied ? '已复制 ✓' : '复制'}
+            {copied ? <IconCheck size={13} /> : <IconCopy size={13} />}
+            <span>{copied ? '已复制' : '复制'}</span>
           </button>
           {bubble.canEscalate && (
             <button
@@ -231,7 +263,8 @@ export function QuickBubble({
               onClick={onEscalateToAgent}
               title="将当前选区交给左侧 Antigravity 智能体进行深度公式推导或跨页讲解"
             >
-              转给智能体深挖 →
+              <span>转给智能体深挖</span>
+              <IconArrowRight size={13} />
             </button>
           )}
         </div>
