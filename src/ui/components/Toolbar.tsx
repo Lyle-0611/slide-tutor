@@ -1,5 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { CourseLibrarySummary, GlossaryStatusInfo } from '../../shared/types';
+import {
+  IconBolt,
+  IconBook,
+  IconBot,
+  IconCheckCircle,
+  IconChevronLeft,
+  IconChevronRight,
+  IconClose,
+  IconCrop,
+  IconLink,
+  IconMinus,
+  IconMoreHorizontal,
+  IconPlus,
+  IconRefresh,
+  IconSidebar,
+  IconSliders,
+  IconSparkles,
+  IconSpinner,
+  IconTranslate,
+} from './Icons';
 
 export type FitMode = 'width' | 'page' | 'custom';
 
@@ -109,23 +129,23 @@ export function Toolbar({
   const changedCount = glossaryStatus?.changedFileCount ?? 0;
 
   let glossaryBtnClass = 'st-glossary-btn';
-  let glossaryIcon = '✦';
+  let glossaryIcon: React.ReactNode = <IconSparkles size={13} />;
   let glossaryLabel = '生成热词库';
   let glossaryTitle = '通读当前课程课件大纲，自动归类学科并生成专业术语热词库';
 
   if (glossaryBusy) {
     glossaryBtnClass += ' is-busy';
-    glossaryIcon = '⏳';
+    glossaryIcon = <IconSpinner size={13} />;
     glossaryLabel = '生成中…';
     glossaryTitle = '正在通读课件大纲并生成热词库…';
   } else if (gState === 'stale') {
     glossaryBtnClass += ' is-stale';
-    glossaryIcon = '↻';
+    glossaryIcon = <IconRefresh size={13} />;
     glossaryLabel = `更新热词 (+${changedCount})`;
     glossaryTitle = `检测到 ${changedCount} 份新增或变动的课件，点击可增量补充热词库（当前 ${termCount} 词）`;
   } else if (gState === 'ready') {
     glossaryBtnClass += ' is-ready';
-    glossaryIcon = '✓';
+    glossaryIcon = <IconCheckCircle size={13} />;
     glossaryLabel = `热词库 (${termCount})`;
     glossaryTitle = `当前课程热词库已就绪（共 ${termCount} 条术语），点击查看或重新刷新`;
   } else {
@@ -157,11 +177,13 @@ export function Toolbar({
           className={`st-icon-btn ${drawerOpen ? 'is-active' : ''}`}
           onClick={onToggleDrawer}
           title="展开/折叠课件目录 (B)"
+          aria-label="展开或折叠课件目录"
         >
-          ☰
+          <IconSidebar size={15} />
         </button>
 
         <div className="st-file-pill">
+          {fileName && <span className="st-file-pill-dot" aria-hidden="true" />}
           <span className="st-toolbar-filename" title={fileName || '课件学习助手'}>
             {fileName || '课件学习助手'}
           </span>
@@ -170,8 +192,9 @@ export function Toolbar({
               className="st-close-slide-btn"
               onClick={onCloseSlide}
               title="仅关闭当前课件（返回目录，不关闭插件）"
+              aria-label="关闭当前课件"
             >
-              ×
+              <IconClose size={12} />
             </button>
           )}
         </div>
@@ -179,78 +202,93 @@ export function Toolbar({
 
       {numPages > 0 && (
         <div className="st-toolbar-center">
-          <button
-            className="st-icon-btn"
-            disabled={page <= 1}
-            onClick={() => onGoToPage(page - 1)}
-            title="上一页 (← / 右键单击)"
-          >
-            ‹
-          </button>
-          <form
-            className="st-page-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const parsed = parseInt(pageInput, 10);
-              if (!Number.isNaN(parsed)) {
-                onGoToPage(Math.min(numPages, Math.max(1, parsed)));
-              }
-            }}
-          >
-            <input
-              className="st-page-input"
-              value={pageInput}
-              onChange={(e) => setPageInput(e.target.value)}
-              aria-label="当前页码"
-            />
-            <span className="st-page-total">/ {numPages}</span>
-          </form>
-          <button
-            className="st-icon-btn"
-            disabled={page >= numPages}
-            onClick={() => onGoToPage(page + 1)}
-            title="下一页 (→ / Space / 左键单击)"
-          >
-            ›
-          </button>
+          <div className="st-page-capsule">
+            <button
+              className="st-icon-btn"
+              disabled={page <= 1}
+              onClick={() => onGoToPage(page - 1)}
+              title="上一页 (← / 右键单击)"
+              aria-label="上一页"
+            >
+              <IconChevronLeft size={14} />
+            </button>
+            <form
+              className="st-page-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const parsed = parseInt(pageInput, 10);
+                if (!Number.isNaN(parsed)) {
+                  onGoToPage(Math.min(numPages, Math.max(1, parsed)));
+                }
+              }}
+            >
+              <input
+                className="st-page-input"
+                value={pageInput}
+                onChange={(e) => setPageInput(e.target.value)}
+                aria-label="当前页码"
+              />
+              <span className="st-page-total">/ {numPages}</span>
+            </form>
+            <button
+              className="st-icon-btn"
+              disabled={page >= numPages}
+              onClick={() => onGoToPage(page + 1)}
+              title="下一页 (→ / Space / 左键单击)"
+              aria-label="下一页"
+            >
+              <IconChevronRight size={14} />
+            </button>
+          </div>
 
           <span className="st-divider st-hide-sm" />
 
-          <button
-            className="st-icon-btn st-hide-sm"
-            onClick={() => onZoomStep(-0.15)}
-            title="缩小 (Ctrl+滚轮)"
-          >
-            −
-          </button>
-          <span className="st-zoom-label st-hide-md">{Math.round(scalePercent)}%</span>
-          <button
-            className="st-icon-btn st-hide-sm"
-            onClick={() => onZoomStep(0.15)}
-            title="放大 (Ctrl+滚轮)"
-          >
-            +
-          </button>
+          <div className="st-zoom-group st-hide-sm">
+            <button
+              className="st-icon-btn"
+              onClick={() => onZoomStep(-0.15)}
+              title="缩小 (Ctrl+滚轮)"
+              aria-label="缩小"
+            >
+              <IconMinus size={13} />
+            </button>
+            <span className="st-zoom-label st-hide-md">{Math.round(scalePercent)}%</span>
+            <button
+              className="st-icon-btn"
+              onClick={() => onZoomStep(0.15)}
+              title="放大 (Ctrl+滚轮)"
+              aria-label="放大"
+            >
+              <IconPlus size={13} />
+            </button>
+          </div>
 
-          <button
-            className={`st-chip-btn st-hide-md ${fitMode === 'width' ? 'is-active' : ''}`}
-            onClick={() => onSetFitMode('width')}
-            title="适应宽度"
-          >
-            适宽
-          </button>
-          <button
-            className={`st-chip-btn st-hide-md ${fitMode === 'page' ? 'is-active' : ''}`}
-            onClick={() => onSetFitMode('page')}
-            title="适应整页"
-          >
-            整页
-          </button>
+          <div className="st-segmented st-hide-md" role="group" aria-label="视图缩放模式">
+            <button
+              className={`st-seg-item ${fitMode === 'width' ? 'is-active' : ''}`}
+              onClick={() => onSetFitMode('width')}
+              title="适应宽度"
+            >
+              适宽
+            </button>
+            <button
+              className={`st-seg-item ${fitMode === 'page' ? 'is-active' : ''}`}
+              onClick={() => onSetFitMode('page')}
+              title="适应整页"
+            >
+              整页
+            </button>
+          </div>
         </div>
       )}
 
       <div className="st-toolbar-right">
-        {busyLabel && <span className="st-busy-pill st-hide-sm">{busyLabel}</span>}
+        {busyLabel && (
+          <span className="st-busy-pill st-hide-sm">
+            <IconSpinner size={12} />
+            <span>{busyLabel}</span>
+          </span>
+        )}
 
         {numPages > 0 && (canMessage || hasFastLlm) && (
           <button
@@ -258,7 +296,7 @@ export function Toolbar({
             onClick={onToggleSnipMode}
             title="框选公式/图表/表格进行多模态翻译或讲解（也可直接按住 Alt 拖拽）"
           >
-            <span>✂</span>
+            <IconCrop size={13.5} />
             <span className="st-btn-text-md">框选</span>
           </button>
         )}
@@ -270,17 +308,21 @@ export function Toolbar({
               onClick={onTranslatePage}
               title="结合前后页语境与术语表精译当前整页"
             >
-              译本页
+              <IconTranslate size={13.5} />
+              <span>译本页</span>
             </button>
             <button
               className="st-chip-btn st-hide-lg"
               onClick={onExplainPage}
               title="让 Agent 讲解当前页核心推导与概念"
             >
-              讲本页
+              <IconSparkles size={13.5} />
+              <span>讲本页</span>
             </button>
           </>
         )}
+
+        {numPages > 0 && hasCourseFiles && <span className="st-divider st-hide-md" />}
 
         {/* Fixed Permanent Glossary Status & Generation Button (visible in both global & aux_pane) */}
         {hasCourseFiles && (
@@ -291,12 +333,15 @@ export function Toolbar({
               disabled={glossaryBusy}
               title={glossaryTitle}
             >
-              <span>{glossaryIcon}</span>
+              {glossaryIcon}
               <span className="st-glossary-btn-text">{glossaryLabel}</span>
             </button>
 
             {glossaryMenuOpen && (
-              <div className="st-more-menu st-glossary-menu" onMouseDown={(e) => e.stopPropagation()}>
+              <div
+                className="st-more-menu st-glossary-menu"
+                onMouseDown={(e) => e.stopPropagation()}
+              >
                 <div className="st-menu-status">
                   {gState === 'ready'
                     ? `本课热词库已就绪（共 ${termCount} 条）`
@@ -313,8 +358,12 @@ export function Toolbar({
                       setGlossaryMenuOpen(false);
                     }}
                   >
-                    <span>
-                      🔗 共用「{suggestedSharedLibrary.courseName}」({suggestedSharedLibrary.glossaryCount}词)
+                    <span className="st-more-item-label">
+                      <IconLink size={13.5} />
+                      <span>
+                        共用「{suggestedSharedLibrary.courseName}」(
+                        {suggestedSharedLibrary.glossaryCount}词)
+                      </span>
                     </span>
                   </button>
                 )}
@@ -327,12 +376,15 @@ export function Toolbar({
                       setGlossaryMenuOpen(false);
                     }}
                   >
-                    <span>
-                      {gState === 'stale'
-                        ? `⚡ 极速增量更新 (+${changedCount}讲)`
-                        : gState === 'ready'
-                          ? '⚡ 极速重新扫描全课刷新'
-                          : '⚡ 极速通读生成热词库 (~3s)'}
+                    <span className="st-more-item-label">
+                      <IconBolt size={13.5} />
+                      <span>
+                        {gState === 'stale'
+                          ? `极速增量更新 (+${changedCount}讲)`
+                          : gState === 'ready'
+                            ? '极速重新扫描全课刷新'
+                            : '极速通读生成热词库 (~3s)'}
+                      </span>
                     </span>
                   </button>
                 )}
@@ -345,12 +397,15 @@ export function Toolbar({
                       setGlossaryMenuOpen(false);
                     }}
                   >
-                    <span>
-                      {gState === 'stale'
-                        ? `🤖 智能体增量更新 (+${changedCount}讲)`
-                        : gState === 'ready'
-                          ? '🤖 智能体重新通读并输出地图'
-                          : '🤖 智能体通读大纲 & 生成热词库'}
+                    <span className="st-more-item-label">
+                      <IconBot size={13.5} />
+                      <span>
+                        {gState === 'stale'
+                          ? `智能体增量更新 (+${changedCount}讲)`
+                          : gState === 'ready'
+                            ? '智能体重新通读并输出地图'
+                            : '智能体通读大纲 & 生成热词库'}
+                      </span>
                     </span>
                   </button>
                 )}
@@ -363,7 +418,10 @@ export function Toolbar({
                       setGlossaryMenuOpen(false);
                     }}
                   >
-                    <span>⚙ 配置极速模型（全屏直接一键生成）</span>
+                    <span className="st-more-item-label">
+                      <IconSliders size={13.5} />
+                      <span>配置极速模型（全屏一键生成）</span>
+                    </span>
                   </button>
                 )}
 
@@ -376,7 +434,10 @@ export function Toolbar({
                     setGlossaryMenuOpen(false);
                   }}
                 >
-                  <span>📖 查看 / 手动管理热词库 ({termCount})</span>
+                  <span className="st-more-item-label">
+                    <IconBook size={13.5} />
+                    <span>查看 / 管理热词库 ({termCount})</span>
+                  </span>
                 </button>
               </div>
             )}
@@ -388,7 +449,11 @@ export function Toolbar({
           onClick={onOpenSettings}
           title="极速气泡翻译、提示词热编辑、学科预设与本课术语表"
         >
-          <span>{hasFastLlm ? '⚡' : '⚙'}</span>
+          {hasFastLlm ? (
+            <IconBolt size={13} className="st-preset-bolt" />
+          ) : (
+            <IconSliders size={13} />
+          )}
           <span className="st-preset-text">{activePresetName || '设置'}</span>
         </button>
 
@@ -398,8 +463,9 @@ export function Toolbar({
               className={`st-icon-btn ${moreOpen ? 'is-active' : ''}`}
               onClick={() => setMoreOpen((v) => !v)}
               title="更多阅读与课件操作"
+              aria-label="更多操作"
             >
-              ⋯
+              <IconMoreHorizontal size={15} />
             </button>
             {moreOpen && (
               <div className="st-more-menu" onMouseDown={(e) => e.stopPropagation()}>

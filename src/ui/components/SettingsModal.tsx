@@ -8,6 +8,27 @@ import type {
   SlideTutorConfigPayload,
   SubjectPreset,
 } from '../../shared/types';
+import {
+  IconBolt,
+  IconBook,
+  IconCheck,
+  IconCheckCircle,
+  IconClose,
+  IconCopy,
+  IconEdit,
+  IconFileText,
+  IconFolder,
+  IconLayers,
+  IconLink,
+  IconMerge,
+  IconPlus,
+  IconRefresh,
+  IconSearch,
+  IconSparkles,
+  IconSpinner,
+  IconTerminal,
+  IconTrash,
+} from './Icons';
 
 export type SettingsTab = 'prompts' | 'presets' | 'glossary' | 'fast-llm';
 
@@ -40,14 +61,14 @@ interface SettingsModalProps {
 }
 
 const LIB_DOT_COLORS = [
-  '#2563eb',
-  '#059669',
-  '#7c3aed',
-  '#d97706',
-  '#db2777',
-  '#0891b2',
-  '#ea580c',
-  '#4f46e5',
+  '#3b82f6',
+  '#10b981',
+  '#8b5cf6',
+  '#f59e0b',
+  '#ec4899',
+  '#06b6d4',
+  '#f97316',
+  '#6366f1',
 ];
 
 function getLibAccentColor(seed: string): string {
@@ -215,7 +236,10 @@ export function SettingsModal({
     model: '',
   });
   const [testingFast, setTestingFast] = useState(false);
-  const [fastTestResult, setFastTestResult] = useState<string | null>(null);
+  const [fastTestResult, setFastTestResult] = useState<{
+    kind: 'info' | 'ok' | 'err';
+    text: string;
+  } | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -342,181 +366,226 @@ export function SettingsModal({
     <div className="st-modal-backdrop" onMouseDown={onClose}>
       <div className="st-modal" onMouseDown={(e) => e.stopPropagation()}>
         <div className="st-modal-header">
-          <div className="st-modal-tabs">
+          <div className="st-modal-tabs" role="tablist">
             <button
+              role="tab"
+              aria-selected={tab === 'fast-llm'}
               className={`st-tab-btn ${tab === 'fast-llm' ? 'is-active' : ''}`}
               onClick={() => setTab('fast-llm')}
             >
-              ⚡ 极速气泡翻译
+              <IconBolt size={13.5} className="st-tab-icon" />
+              <span>极速气泡翻译</span>
             </button>
             <button
+              role="tab"
+              aria-selected={tab === 'prompts'}
               className={`st-tab-btn ${tab === 'prompts' ? 'is-active' : ''}`}
               onClick={() => setTab('prompts')}
             >
-              提示词热编辑
+              <IconTerminal size={13.5} className="st-tab-icon" />
+              <span>提示词热编辑</span>
             </button>
             <button
+              role="tab"
+              aria-selected={tab === 'presets'}
               className={`st-tab-btn ${tab === 'presets' ? 'is-active' : ''}`}
               onClick={() => setTab('presets')}
             >
-              学科预设
+              <IconLayers size={13.5} className="st-tab-icon" />
+              <span>学科预设</span>
             </button>
             <button
+              role="tab"
+              aria-selected={tab === 'glossary'}
               className={`st-tab-btn ${tab === 'glossary' ? 'is-active' : ''}`}
               onClick={() => setTab('glossary')}
             >
-              热词库总览 ({config.glossary.length})
+              <IconBook size={13.5} className="st-tab-icon" />
+              <span>热词库总览</span>
+              <span className="st-tab-count">{config.glossary.length}</span>
             </button>
           </div>
           <div className="st-modal-header-right">
-            {statusMsg && <span className="st-save-toast">{statusMsg}</span>}
-            <button className="st-icon-btn" onClick={onClose} title="关闭">
-              ×
+            {statusMsg && (
+              <span className="st-save-toast">
+                <IconCheckCircle size={12.5} />
+                <span>{statusMsg}</span>
+              </span>
+            )}
+            <button className="st-icon-btn" onClick={onClose} title="关闭" aria-label="关闭设置">
+              <IconClose size={15} />
             </button>
           </div>
         </div>
 
         <div className="st-modal-body">
           {tab === 'fast-llm' && (
-            <div className="st-fast-panel">
-              <p className="st-panel-tip">
-                配置轻量快速模型后，划词/框图点 <strong>⚡ 秒译</strong> 可在 0.5~1.5
-                秒内直接在课件旁弹出译文气泡（实时读取当前课程学科预设与术语表，且在全屏居中模式下完全可用）。API
-                Key 仅保存在本地插件数据目录，绝不会暴露给对话模型。
-              </p>
+            <div className="st-panel-shell">
+              <div className="st-fast-panel">
+                <p className="st-panel-tip">
+                  配置轻量快速模型后，划词或框图点击 <strong>秒译</strong> 可在 0.5~1.5
+                  秒内就地弹出 KaTeX 公式译文气泡（实时读取当前课程学科预设与术语表，全屏居中模式可用）。API
+                  Key 仅存储于本地插件数据目录，绝不暴露给对话模型。
+                </p>
 
-              <div className="st-fast-section-title">快捷服务商预设</div>
-              <div className="st-provider-cards">
-                {FAST_PRESETS.map((p) => {
-                  const selected = isFastPresetSelected(p);
-                  return (
-                    <button
-                      key={p.id}
-                      className={`st-provider-card ${selected ? 'is-active' : ''}`}
-                      onClick={() => {
-                        setFastDraft((prev) => ({
-                          ...prev,
-                          ...p.cfg,
-                          provider: (p.cfg.provider || prev.provider) as FastLlmProvider,
-                        }));
-                        setFastTestResult(null);
-                      }}
-                    >
-                      <span className="st-provider-title">{p.title}</span>
-                      <span className="st-provider-sub">{p.sub}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                <div className="st-fast-section-title">快捷服务商预设</div>
+                <div className="st-provider-cards">
+                  {FAST_PRESETS.map((p) => {
+                    const selected = isFastPresetSelected(p);
+                    return (
+                      <button
+                        key={p.id}
+                        className={`st-provider-card ${selected ? 'is-active' : ''}`}
+                        onClick={() => {
+                          setFastDraft((prev) => ({
+                            ...prev,
+                            ...p.cfg,
+                            provider: (p.cfg.provider || prev.provider) as FastLlmProvider,
+                          }));
+                          setFastTestResult(null);
+                        }}
+                      >
+                        {selected && (
+                          <span className="st-provider-check" aria-hidden="true">
+                            <IconCheck size={10} strokeWidth={2.6} />
+                          </span>
+                        )}
+                        <span className="st-provider-title">{p.title}</span>
+                        <span className="st-provider-sub">{p.sub}</span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-              <div className="st-fast-section-title">接口参数配置</div>
-              <div className="st-fast-grid">
-                <label className="st-field">
-                  <span>接口类型</span>
-                  <select
-                    className="st-input st-input-lg"
-                    value={fastDraft.provider}
-                    onChange={(e) =>
-                      setFastDraft((prev) => ({
-                        ...prev,
-                        provider: e.target.value as FastLlmProvider,
-                      }))
-                    }
-                  >
-                    <option value="disabled">关闭（默认走 Antigravity 单回合极速直出）</option>
-                    <option value="openai-compatible">
-                      OpenAI 兼容接口（DeepSeek / 硅基流动 / OpenAI 等）
-                    </option>
-                    <option value="gemini">Google Gemini REST API（支持框选图片）</option>
-                    <option value="ollama">本地 Ollama（离线免费）</option>
-                  </select>
-                </label>
-
-                {fastDraft.provider !== 'disabled' && (
-                  <>
+                <div className="st-fast-section-title">接口参数配置</div>
+                <div className="st-section-card">
+                  <div className="st-fast-grid">
                     <label className="st-field">
-                      <span>模型名称（Model）</span>
-                      <input
-                        className="st-input st-input-lg st-mono"
-                        value={fastDraft.model}
-                        placeholder={
-                          fastDraft.provider === 'gemini'
-                            ? 'gemini-2.5-flash'
-                            : fastDraft.provider === 'ollama'
-                              ? 'qwen2.5:7b'
-                              : 'deepseek-chat'
-                        }
+                      <span>接口类型</span>
+                      <select
+                        className="st-input st-input-lg"
+                        value={fastDraft.provider}
                         onChange={(e) =>
-                          setFastDraft((prev) => ({ ...prev, model: e.target.value }))
+                          setFastDraft((prev) => ({
+                            ...prev,
+                            provider: e.target.value as FastLlmProvider,
+                          }))
                         }
-                      />
+                      >
+                        <option value="disabled">关闭（默认走 Antigravity 单回合极速直出）</option>
+                        <option value="openai-compatible">
+                          OpenAI 兼容接口（DeepSeek / 硅基流动 / OpenAI 等）
+                        </option>
+                        <option value="gemini">Google Gemini REST API（支持框选图片）</option>
+                        <option value="ollama">本地 Ollama（离线免费）</option>
+                      </select>
                     </label>
 
-                    <label className="st-field">
-                      <span>接口地址（Base URL）</span>
-                      <input
-                        className="st-input st-input-lg st-mono"
-                        value={fastDraft.baseUrl}
-                        placeholder={
-                          fastDraft.provider === 'gemini'
-                            ? 'https://generativelanguage.googleapis.com/v1beta'
-                            : fastDraft.provider === 'ollama'
-                              ? 'http://127.0.0.1:11434'
-                              : 'https://api.deepseek.com/v1'
-                        }
-                        onChange={(e) =>
-                          setFastDraft((prev) => ({ ...prev, baseUrl: e.target.value }))
-                        }
-                      />
-                    </label>
+                    {fastDraft.provider !== 'disabled' && (
+                      <>
+                        <label className="st-field">
+                          <span>模型名称（Model）</span>
+                          <input
+                            className="st-input st-input-lg st-mono"
+                            value={fastDraft.model}
+                            placeholder={
+                              fastDraft.provider === 'gemini'
+                                ? 'gemini-2.5-flash'
+                                : fastDraft.provider === 'ollama'
+                                  ? 'qwen2.5:7b'
+                                  : 'deepseek-chat'
+                            }
+                            onChange={(e) =>
+                              setFastDraft((prev) => ({ ...prev, model: e.target.value }))
+                            }
+                          />
+                        </label>
 
-                    {fastDraft.provider !== 'ollama' && (
-                      <label className="st-field">
-                        <span>API Key（仅填纯 Key，无需 Bearer 前缀）</span>
-                        <input
-                          className="st-input st-input-lg st-mono"
-                          type="password"
-                          value={fastDraft.apiKey}
-                          placeholder="sk-... / AIza..."
-                          onChange={(e) =>
-                            setFastDraft((prev) => ({ ...prev, apiKey: e.target.value }))
-                          }
-                        />
-                      </label>
+                        <label className="st-field">
+                          <span>接口地址（Base URL）</span>
+                          <input
+                            className="st-input st-input-lg st-mono"
+                            value={fastDraft.baseUrl}
+                            placeholder={
+                              fastDraft.provider === 'gemini'
+                                ? 'https://generativelanguage.googleapis.com/v1beta'
+                                : fastDraft.provider === 'ollama'
+                                  ? 'http://127.0.0.1:11434'
+                                  : 'https://api.deepseek.com/v1'
+                            }
+                            onChange={(e) =>
+                              setFastDraft((prev) => ({ ...prev, baseUrl: e.target.value }))
+                            }
+                          />
+                        </label>
+
+                        {fastDraft.provider !== 'ollama' && (
+                          <label className="st-field">
+                            <span>API Key（仅填纯 Key，无需 Bearer 前缀）</span>
+                            <input
+                              className="st-input st-input-lg st-mono"
+                              type="password"
+                              value={fastDraft.apiKey}
+                              placeholder="sk-... / AIza..."
+                              onChange={(e) =>
+                                setFastDraft((prev) => ({ ...prev, apiKey: e.target.value }))
+                              }
+                            />
+                          </label>
+                        )}
+                      </>
                     )}
-                  </>
+                  </div>
+                </div>
+
+                {fastTestResult && (
+                  <div
+                    className={`st-fast-test-box ${
+                      fastTestResult.kind === 'ok'
+                        ? 'is-ok'
+                        : fastTestResult.kind === 'err'
+                          ? 'is-err'
+                          : ''
+                    }`}
+                  >
+                    {fastTestResult.text}
+                  </div>
                 )}
               </div>
 
-              {fastTestResult && <div className="st-fast-test-box">{fastTestResult}</div>}
-
-              <div className="st-editor-footer" style={{ marginTop: 'auto' }}>
+              <div className="st-sticky-footer">
                 {fastDraft.provider !== 'disabled' && (
                   <button
                     className="st-btn st-btn-lg"
                     disabled={testingFast}
                     onClick={async () => {
                       setTestingFast(true);
-                      setFastTestResult('正在测试连接与响应速度…');
+                      setFastTestResult({ kind: 'info', text: '正在测试连接与响应速度…' });
                       try {
                         const r = await onTestFastLlm(fastDraft);
                         if (r.ok) {
-                          setFastTestResult(
-                            `✓ 连通成功 (${(r.latencyMs / 1000).toFixed(2)}s)：${r.text.slice(0, 140)}`
-                          );
+                          setFastTestResult({
+                            kind: 'ok',
+                            text: `连通成功 (${(r.latencyMs / 1000).toFixed(2)}s)：${r.text.slice(0, 140)}`,
+                          });
                         } else {
-                          setFastTestResult(`✕ 测试失败：${r.error || '未知错误'}`);
+                          setFastTestResult({
+                            kind: 'err',
+                            text: `测试失败：${r.error || '未知错误'}`,
+                          });
                         }
                       } catch (e) {
-                        setFastTestResult(
-                          `✕ 测试失败：${e instanceof Error ? e.message : String(e)}`
-                        );
+                        setFastTestResult({
+                          kind: 'err',
+                          text: `测试失败：${e instanceof Error ? e.message : String(e)}`,
+                        });
                       } finally {
                         setTestingFast(false);
                       }
                     }}
                   >
-                    {testingFast ? '测试中…' : '测试连通性与速度'}
+                    {testingFast && <IconSpinner size={13} />}
+                    <span>{testingFast ? '测试中…' : '测试连通性与速度'}</span>
                   </button>
                 )}
                 <button
@@ -553,7 +622,7 @@ export function SettingsModal({
                 {activeTemplate && (
                   <>
                     <div className="st-path-hint" title={activeTemplate.filePath}>
-                      本地模板文件（支持外部编辑器直接热修改）：{activeTemplate.filePath}
+                      本地模板文件（支持外部编辑器热修改）：{activeTemplate.filePath}
                     </div>
                     <div className="st-var-pills">
                       <span className="st-var-label">可用变量：</span>
@@ -601,52 +670,55 @@ export function SettingsModal({
           )}
 
           {tab === 'presets' && (
-            <div className="st-presets-panel">
-              <p className="st-panel-tip">
-                学科预设按<strong>当前课程文件夹</strong>独立绑定（互不串味）。未指定的新文件夹默认使用「通用理工科」，也可以点「通读全课」让
-                Agent 自动识别并归类。
-              </p>
-              <div className="st-preset-list">
-                {presetDrafts.map((preset, idx) => {
-                  const isActive = preset.id === activePresetDraft;
-                  return (
-                    <div key={preset.id} className={`st-preset-card ${isActive ? 'is-active' : ''}`}>
-                      <div className="st-preset-card-head">
-                        <label className="st-radio-label">
-                          <input
-                            type="radio"
-                            name="activePreset"
-                            checked={isActive}
-                            onChange={() => setActivePresetDraft(preset.id)}
-                          />
-                          <strong>{preset.name}</strong>
-                        </label>
+            <div className="st-panel-shell">
+              <div className="st-presets-panel">
+                <p className="st-panel-tip">
+                  学科预设按<strong>当前课程文件夹</strong>独立绑定（互不串味）。未指定的新文件夹默认使用「通用理工科」，也可以点击「生成热词库」自动识别归类。
+                </p>
+                <div className="st-preset-list">
+                  {presetDrafts.map((preset, idx) => {
+                    const isActive = preset.id === activePresetDraft;
+                    return (
+                      <div key={preset.id} className={`st-preset-card ${isActive ? 'is-active' : ''}`}>
+                        <div className="st-preset-card-head">
+                          <label className="st-radio-label">
+                            <input
+                              type="radio"
+                              name="activePreset"
+                              checked={isActive}
+                              onChange={() => setActivePresetDraft(preset.id)}
+                            />
+                            <strong>{preset.name}</strong>
+                          </label>
+                          {isActive && <span className="st-active-pill">当前绑定</span>}
+                        </div>
+                        <input
+                          className="st-input st-input-lg"
+                          value={preset.subject}
+                          placeholder="学科名称"
+                          onChange={(e) => {
+                            const next = [...presetDrafts];
+                            next[idx] = { ...preset, subject: e.target.value };
+                            setPresetDrafts(next);
+                          }}
+                        />
+                        <textarea
+                          className="st-textarea st-textarea-sm"
+                          value={preset.instruction}
+                          placeholder="学科专属翻译与讲解偏好..."
+                          onChange={(e) => {
+                            const next = [...presetDrafts];
+                            next[idx] = { ...preset, instruction: e.target.value };
+                            setPresetDrafts(next);
+                          }}
+                        />
                       </div>
-                      <input
-                        className="st-input st-input-lg"
-                        value={preset.subject}
-                        placeholder="学科名称"
-                        onChange={(e) => {
-                          const next = [...presetDrafts];
-                          next[idx] = { ...preset, subject: e.target.value };
-                          setPresetDrafts(next);
-                        }}
-                      />
-                      <textarea
-                        className="st-textarea st-textarea-sm"
-                        value={preset.instruction}
-                        placeholder="学科专属翻译与讲解偏好..."
-                        onChange={(e) => {
-                          const next = [...presetDrafts];
-                          next[idx] = { ...preset, instruction: e.target.value };
-                          setPresetDrafts(next);
-                        }}
-                      />
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-              <div className="st-editor-footer">
+
+              <div className="st-sticky-footer">
                 <button
                   className="st-btn st-btn-lg"
                   onClick={() => {
@@ -663,7 +735,8 @@ export function SettingsModal({
                     setActivePresetDraft(id);
                   }}
                 >
-                  + 新增预设
+                  <IconPlus size={13.5} />
+                  <span>新增预设</span>
                 </button>
                 <button
                   className="st-btn st-btn-lg st-btn-primary"
@@ -684,7 +757,8 @@ export function SettingsModal({
               <div className="st-gl-topbar">
                 <div className="st-gl-topbar-info">
                   <span className="st-gl-dir-badge" title={config.glossariesDir}>
-                    📂 {config.glossariesDir || config.storageRoot}
+                    <IconFolder size={14} />
+                    <span>{config.glossariesDir || config.storageRoot}</span>
                   </span>
                   <span className="st-gl-dir-sub">
                     共 {allLibraries.length} 门课程 · 人类可读 Markdown 表格（外部编辑自动热生效）
@@ -698,7 +772,8 @@ export function SettingsModal({
                       flashStatus('已在资源管理器中打开热词库文件夹');
                     }}
                   >
-                    📂 打开热词库文件夹
+                    <IconFolder size={13.5} />
+                    <span>打开热词库文件夹</span>
                   </button>
                   <button
                     className="st-btn"
@@ -728,19 +803,15 @@ export function SettingsModal({
                           key={lib.libId}
                           className={`st-gl-lib-card ${active ? 'is-active' : ''}`}
                           onClick={() => selectLibrary(lib)}
+                          title={`${lib.courseName}\n${lib.glossaryFilePath}`}
                         >
                           <div className="st-gl-lib-head">
                             <span
                               className="st-gl-lib-dot"
                               style={{ background: dotColor }}
                             />
-                            <span className="st-gl-lib-name" title={lib.workspacePath}>
-                              {lib.courseName}
-                            </span>
+                            <span className="st-gl-lib-name">{lib.courseName}</span>
                             {lib.isCurrent && <span className="st-gl-tag-cur">当前</span>}
-                          </div>
-                          <div className="st-gl-lib-file" title={lib.glossaryFilePath}>
-                            📄 {lib.glossaryFileName}
                           </div>
                           <div className="st-gl-lib-meta">
                             <span
@@ -748,13 +819,14 @@ export function SettingsModal({
                             >
                               {lib.glossaryCount} 词
                             </span>
-                            <span className="st-gl-preset-chip">{presetLabel}</span>
+                            <span className="st-gl-preset-chip">· {presetLabel}</span>
                             {lib.glossarySourceLibId && (
                               <span
                                 className="st-gl-shared-chip"
                                 title={`与「${lib.sharedFromCourseName}」共用`}
                               >
-                                🔗 共用
+                                <IconLink size={10} />
+                                <span>共用</span>
                               </span>
                             )}
                           </div>
@@ -783,7 +855,8 @@ export function SettingsModal({
                               flashStatus(`已定位 ${selectedLib.glossaryFileName}`);
                             }}
                           >
-                            📄 定位 .md
+                            <IconFileText size={13} />
+                            <span>定位 .md</span>
                           </button>
                           <button
                             className="st-btn"
@@ -798,7 +871,8 @@ export function SettingsModal({
                               flashStatus(ok ? '已复制 Markdown 表格到剪贴板' : '复制失败');
                             }}
                           >
-                            📋 复制表格
+                            <IconCopy size={13} />
+                            <span>复制表格</span>
                           </button>
                           {isViewingCurrentLib && (hasFastLlm || canMessage) && (
                             <button
@@ -813,9 +887,17 @@ export function SettingsModal({
                                 onClose();
                               }}
                             >
-                              {config.glossaryStatus?.status === 'stale'
-                                ? `↻ 增量更新 (+${config.glossaryStatus.changedFileCount})`
-                                : '✦ 生成/更新热词'}
+                              {config.glossaryStatus?.status === 'stale' ? (
+                                <>
+                                  <IconRefresh size={13} />
+                                  <span>增量更新 (+{config.glossaryStatus.changedFileCount})</span>
+                                </>
+                              ) : (
+                                <>
+                                  <IconSparkles size={13} />
+                                  <span>生成/更新热词</span>
+                                </>
+                              )}
                             </button>
                           )}
                           {!isViewingCurrentLib && !selectedLib.glossarySourceLibId && (
@@ -828,7 +910,8 @@ export function SettingsModal({
                                   flashStatus(`本课已共用「${selectedLib.courseName}」词库`);
                                 }}
                               >
-                                🔗 设为本课共用
+                                <IconLink size={13} />
+                                <span>设为本课共用</span>
                               </button>
                               <button
                                 className="st-btn"
@@ -840,7 +923,8 @@ export function SettingsModal({
                                   );
                                 }}
                               >
-                                ⤵ 合并到本课
+                                <IconMerge size={13} />
+                                <span>合并到本课</span>
                               </button>
                             </>
                           )}
@@ -858,7 +942,10 @@ export function SettingsModal({
                                 flashStatus('已清空该课程热词库文件');
                               }}
                             >
-                              {confirmClearLibId === selectedLib.libId ? '确认清空?' : '清空'}
+                              <IconTrash size={13} />
+                              <span>
+                                {confirmClearLibId === selectedLib.libId ? '确认清空?' : '清空'}
+                              </span>
                             </button>
                           )}
                         </div>
@@ -870,9 +957,12 @@ export function SettingsModal({
 
                       {selectedLib.glossarySourceLibId && (
                         <div className="st-gl-shared-banner">
-                          <span>
-                            🔗 正与「<strong>{selectedLib.sharedFromCourseName}</strong>
-                            」共用同一份词库（双向同步，在此增改会自动同步）
+                          <span className="st-gl-shared-banner-text">
+                            <IconLink size={13} />
+                            <span>
+                              正与「<strong>{selectedLib.sharedFromCourseName}</strong>
+                              」共用同一份词库（双向同步，增改自动生效）
+                            </span>
                           </span>
                           {isViewingCurrentLib && (
                             <button
@@ -907,7 +997,7 @@ export function SettingsModal({
                               <option value="">本目录独立词库（默认）</option>
                               {config.availableLibraries.map((lib) => (
                                 <option key={lib.libId} value={lib.libId}>
-                                  {lib.isSiblingOrParent ? '★ 同目录系 · ' : ''}共用：
+                                  {lib.isSiblingOrParent ? '同目录系 · ' : ''}共用：
                                   {lib.courseName}（{lib.glossaryCount} 词）
                                 </option>
                               ))}
@@ -919,14 +1009,17 @@ export function SettingsModal({
 
                   {/* Search + Sort bar */}
                   <div className="st-glossary-bar">
-                    <input
-                      className="st-input st-input-lg"
-                      placeholder="搜索英文术语、中文译名或备注..."
-                      value={glossarySearch}
-                      onChange={(e) => setGlossarySearch(e.target.value)}
-                    />
+                    <div className="st-search-wrap">
+                      <IconSearch size={13.5} className="st-search-icon" />
+                      <input
+                        className="st-input st-input-lg"
+                        placeholder="搜索英文术语、中文译名或备注..."
+                        value={glossarySearch}
+                        onChange={(e) => setGlossarySearch(e.target.value)}
+                      />
+                    </div>
                     <button
-                      className="st-btn"
+                      className="st-btn st-btn-lg st-mono"
                       title="切换字母排序"
                       onClick={() => setGlossarySort((s) => (s === 'asc' ? 'desc' : 'asc'))}
                     >
@@ -973,11 +1066,12 @@ export function SettingsModal({
                       onChange={(e) => setNewNote(e.target.value)}
                     />
                     <button className="st-btn st-btn-primary" type="submit">
-                      + 添加
+                      <IconPlus size={13} />
+                      <span>添加</span>
                     </button>
                   </form>
 
-                  {/* Term table with inline editing */}
+                  {/* Term table with hover-revealed actions & inline editing */}
                   <div className="st-gl-table-wrap">
                     <div className="st-gl-table-head">
                       <span>英文术语</span>
@@ -992,7 +1086,7 @@ export function SettingsModal({
                         <div className="st-empty-hint">
                           {glossarySearch.trim()
                             ? '没有匹配的术语条目。'
-                            : '当前词库为空。可在上方手动添加、点击「✦ 生成/更新热词」，或直接用外部编辑器编辑对应的 .md 文件。'}
+                            : '当前词库为空。可在上方手动添加、点击「生成/更新热词」，或直接用外部编辑器编辑对应的 .md 文件。'}
                         </div>
                       ) : (
                         filteredGlossary.map((item) => {
@@ -1049,15 +1143,17 @@ export function SettingsModal({
                                     className="st-icon-btn st-gl-save-btn"
                                     title="保存 (Enter)"
                                     onClick={saveInline}
+                                    aria-label="保存修改"
                                   >
-                                    ✓
+                                    <IconCheck size={14} />
                                   </button>
                                   <button
                                     className="st-icon-btn"
                                     title="取消 (Esc)"
                                     onClick={() => setEditingTermKey(null)}
+                                    aria-label="取消编辑"
                                   >
-                                    ×
+                                    <IconClose size={13} />
                                   </button>
                                 </div>
                               </div>
@@ -1089,11 +1185,12 @@ export function SettingsModal({
                                     setEditTrans(item.translation);
                                     setEditNote(item.note || '');
                                   }}
+                                  aria-label="编辑术语"
                                 >
-                                  ✎
+                                  <IconEdit size={13} />
                                 </button>
                                 <button
-                                  className="st-icon-btn"
+                                  className="st-icon-btn st-gl-del-btn"
                                   title="删除"
                                   onClick={async () => {
                                     const next = glossaryDraft.filter(
@@ -1101,8 +1198,9 @@ export function SettingsModal({
                                     );
                                     await persistSelectedGlossary(next, '术语已删除');
                                   }}
+                                  aria-label="删除术语"
                                 >
-                                  ×
+                                  <IconClose size={13} />
                                 </button>
                               </div>
                             </div>

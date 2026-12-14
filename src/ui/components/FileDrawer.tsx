@@ -1,5 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import type { GlossaryStatusInfo, SlideFileEntry } from '../../shared/types';
+import {
+  IconCheckCircle,
+  IconClose,
+  IconEdit,
+  IconFolder,
+  IconRefresh,
+  IconSearch,
+  IconSparkles,
+  IconSpinner,
+} from './Icons';
 
 interface FileDrawerProps {
   open: boolean;
@@ -23,14 +33,14 @@ interface FileDrawerProps {
 }
 
 const COURSE_PALETTE = [
-  { dot: '#2563eb', bg: 'rgba(37, 99, 235, 0.10)', border: 'rgba(37, 99, 235, 0.28)' },
-  { dot: '#059669', bg: 'rgba(5, 150, 105, 0.10)', border: 'rgba(5, 150, 105, 0.28)' },
-  { dot: '#d97706', bg: 'rgba(217, 119, 6, 0.10)', border: 'rgba(217, 119, 6, 0.28)' },
-  { dot: '#7c3aed', bg: 'rgba(124, 58, 237, 0.10)', border: 'rgba(124, 58, 237, 0.28)' },
-  { dot: '#db2777', bg: 'rgba(219, 39, 119, 0.10)', border: 'rgba(219, 39, 119, 0.28)' },
-  { dot: '#0891b2', bg: 'rgba(8, 145, 178, 0.10)', border: 'rgba(8, 145, 178, 0.28)' },
-  { dot: '#ea580c', bg: 'rgba(234, 88, 12, 0.10)', border: 'rgba(234, 88, 12, 0.28)' },
-  { dot: '#4f46e5', bg: 'rgba(79, 70, 229, 0.10)', border: 'rgba(79, 70, 229, 0.28)' },
+  { dot: '#3b82f6', bg: 'rgba(59, 130, 246, 0.11)', border: 'rgba(59, 130, 246, 0.28)' },
+  { dot: '#10b981', bg: 'rgba(16, 185, 129, 0.11)', border: 'rgba(16, 185, 129, 0.28)' },
+  { dot: '#f59e0b', bg: 'rgba(245, 158, 11, 0.11)', border: 'rgba(245, 158, 11, 0.28)' },
+  { dot: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.11)', border: 'rgba(139, 92, 246, 0.28)' },
+  { dot: '#ec4899', bg: 'rgba(236, 72, 153, 0.11)', border: 'rgba(236, 72, 153, 0.28)' },
+  { dot: '#06b6d4', bg: 'rgba(6, 182, 212, 0.11)', border: 'rgba(6, 182, 212, 0.28)' },
+  { dot: '#f97316', bg: 'rgba(249, 115, 22, 0.11)', border: 'rgba(249, 115, 22, 0.28)' },
+  { dot: '#6366f1', bg: 'rgba(99, 102, 241, 0.11)', border: 'rgba(99, 102, 241, 0.28)' },
 ];
 
 function getCourseAccent(fullPath: string) {
@@ -127,186 +137,210 @@ export function FileDrawer({
     <>
       {floating && <div className="st-drawer-scrim" onMouseDown={onClose} />}
       <aside className={`st-drawer ${floating ? 'is-floating' : ''}`}>
-      <div className="st-drawer-header">
-        <span className="st-drawer-title">课程课件 ({files.length})</span>
-        <div className="st-drawer-actions">
+        <div className="st-drawer-header">
+          <span className="st-drawer-title">
+            <span>课程课件</span>
+            <span className="st-drawer-count">{files.length}</span>
+          </span>
+          <div className="st-drawer-actions">
+            <button
+              className="st-icon-btn"
+              title="刷新当前文件夹"
+              onClick={onRefresh}
+              disabled={loading}
+              aria-label="刷新课件目录"
+            >
+              <IconRefresh size={13.5} className={loading ? 'st-spin' : undefined} />
+            </button>
+            <button
+              className={`st-icon-btn ${editingPath ? 'is-active' : ''}`}
+              title="手动输入文件夹路径"
+              onClick={() => {
+                setPathDraft(isInternalDefault ? '' : workspacePath);
+                setEditingPath((v) => !v);
+              }}
+              aria-label="手动输入路径"
+            >
+              <IconEdit size={13.5} />
+            </button>
+          </div>
+        </div>
+
+        <div className="st-drawer-folder-bar">
           <button
-            className="st-icon-btn"
-            title="刷新当前文件夹"
-            onClick={onRefresh}
-            disabled={loading}
+            className="st-btn st-btn-primary st-full-btn"
+            onClick={onPickFolder}
+            disabled={pickingFolder}
+            title="打开系统资源管理器直接选择课件文件夹"
           >
-            ↻
+            {pickingFolder ? <IconSpinner size={13.5} /> : <IconFolder size={13.5} />}
+            <span>{pickingFolder ? '正在打开文件夹选择框…' : '选择课件文件夹'}</span>
           </button>
-          <button
-            className="st-icon-btn"
-            title="手动输入文件夹路径"
-            onClick={() => {
-              setPathDraft(isInternalDefault ? '' : workspacePath);
-              setEditingPath((v) => !v);
+        </div>
+
+        {editingPath ? (
+          <form
+            className="st-ws-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (pathDraft.trim()) {
+                onChangeWorkspace(pathDraft.trim());
+                setEditingPath(false);
+              }
             }}
           >
-            ✎
-          </button>
-        </div>
-      </div>
-
-      <div className="st-drawer-folder-bar">
-        <button
-          className="st-btn st-btn-primary st-full-btn"
-          onClick={onPickFolder}
-          disabled={pickingFolder}
-          title="打开系统资源管理器直接选择课件文件夹"
-        >
-          {pickingFolder ? '正在打开文件夹选择框…' : '📁 选择课件文件夹'}
-        </button>
-      </div>
-
-      {editingPath ? (
-        <form
-          className="st-ws-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (pathDraft.trim()) {
-              onChangeWorkspace(pathDraft.trim());
-              setEditingPath(false);
-            }
-          }}
-        >
-          <input
-            className="st-input"
-            value={pathDraft}
-            onChange={(e) => setPathDraft(e.target.value)}
-            placeholder="也可粘贴目录路径，回车确认..."
-          />
-          <button className="st-btn st-btn-primary" type="submit">
-            确定
-          </button>
-        </form>
-      ) : (
-        <div className="st-ws-path" title={workspacePath}>
-          {isInternalDefault ? '尚未选择课程文件夹' : workspacePath}
-        </div>
-      )}
-
-      {recentWorkspaces.length > 0 && (
-        <div className="st-recent-section">
-          <div className="st-section-label">最近打开的课程</div>
-          <div className="st-recent-list">
-            {recentWorkspaces.map((ws) => {
-              const isCurrent =
-                ws.toLowerCase().replace(/[\\/]+$/, '') ===
-                workspacePath.toLowerCase().replace(/[\\/]+$/, '');
-              const accent = recentColors.get(ws) || getCourseAccent(ws);
-              const { title, parentPath } = getFolderDisplayParts(ws);
-              return (
-                <div
-                  key={ws}
-                  className={`st-recent-item ${isCurrent ? 'is-current' : ''}`}
-                  style={{
-                    backgroundColor: isCurrent ? accent.bg : undefined,
-                    borderColor: isCurrent ? accent.border : 'transparent',
-                    borderLeftColor: accent.dot,
-                    borderLeftWidth: '3px',
-                  }}
-                >
-                  <button
-                    className="st-recent-btn"
-                    title={ws}
-                    onClick={() => onChangeWorkspace(ws)}
-                  >
-                    <span
-                      className="st-recent-dot"
-                      style={{ backgroundColor: accent.dot }}
-                      aria-hidden="true"
-                    />
-                    <span className="st-recent-meta">
-                      <span className="st-recent-name">{title}</span>
-                      {parentPath && <span className="st-recent-parent">{parentPath}</span>}
-                    </span>
-                  </button>
-                  <button
-                    className="st-recent-del"
-                    title="从最近记录移除"
-                    onClick={() => onRemoveRecentWorkspace(ws)}
-                  >
-                    ×
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {files.length > 0 && (
-        <div className="st-drawer-controls">
-          <input
-            className="st-input"
-            placeholder="筛选课件名称..."
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          />
-          <button
-            className={`st-btn st-full-btn ${
-              glossaryStatus?.status === 'ready'
-                ? 'st-glossary-btn is-ready'
-                : glossaryStatus?.status === 'stale'
-                  ? 'st-glossary-btn is-stale'
-                  : 'st-btn-accent'
-            }`}
-            onClick={onTriggerGlossary}
-            disabled={glossaryBusy}
-            title="通读课件大纲，自动归类学科并生成/更新本课热词库"
-          >
-            {glossaryBusy
-              ? '⏳ 正在生成热词库…'
-              : glossaryStatus?.status === 'stale'
-                ? `↻ 增量更新热词库 (+${glossaryStatus.changedFileCount}讲)`
-                : glossaryStatus?.status === 'ready'
-                  ? `✓ 热词库已生成 (${glossaryStatus.termCount}词)`
-                  : '✦ 通读全课 & 生成热词库'}
-          </button>
-        </div>
-      )}
-
-      <div className="st-file-list">
-        {loading && files.length === 0 ? (
-          <div className="st-empty-hint">正在扫描课程课件…</div>
-        ) : grouped.length === 0 ? (
-          <div className="st-empty-hint">
-            当前目录未发现 PPTX / PPT / PDF 课件。
-            <br />
-            点击上方「选择课件文件夹」自由浏览并切换目录。
-          </div>
+            <input
+              className="st-input"
+              value={pathDraft}
+              onChange={(e) => setPathDraft(e.target.value)}
+              placeholder="粘贴目录路径，回车确认..."
+            />
+            <button className="st-btn st-btn-primary" type="submit">
+              确定
+            </button>
+          </form>
         ) : (
-          grouped.map(([folder, items]) => (
-            <div key={folder} className="st-folder-group">
-              {grouped.length > 1 && <div className="st-folder-name">{folder}</div>}
-              {items.map((file) => {
-                const isActive = activeFilePath === file.relativePath;
+          <div className="st-ws-path" title={workspacePath}>
+            {isInternalDefault ? '尚未选择课程文件夹' : workspacePath}
+          </div>
+        )}
+
+        {recentWorkspaces.length > 0 && (
+          <div className="st-recent-section">
+            <div className="st-section-label">最近课程</div>
+            <div className="st-recent-list">
+              {recentWorkspaces.map((ws) => {
+                const isCurrent =
+                  ws.toLowerCase().replace(/[\\/]+$/, '') ===
+                  workspacePath.toLowerCase().replace(/[\\/]+$/, '');
+                const accent = recentColors.get(ws) || getCourseAccent(ws);
+                const { title, parentPath } = getFolderDisplayParts(ws);
                 return (
-                  <button
-                    key={file.fileHash}
-                    className={`st-file-item ${isActive ? 'is-active' : ''}`}
-                    onClick={() => onSelectFile(file)}
-                    title={file.relativePath}
+                  <div
+                    key={ws}
+                    className={`st-recent-item ${isCurrent ? 'is-current' : ''}`}
+                    style={{
+                      backgroundColor: isCurrent ? accent.bg : undefined,
+                      borderColor: isCurrent ? accent.border : 'transparent',
+                      borderLeftColor: accent.dot,
+                      borderLeftWidth: '3px',
+                    }}
                   >
-                    <span className={`st-kind-tag is-${file.kind}`}>
-                      {file.kind.toUpperCase()}
-                    </span>
-                    <span className="st-file-name">{file.name}</span>
-                    {typeof file.pageCount === 'number' && file.pageCount > 0 && (
-                      <span className="st-page-count">{file.pageCount}p</span>
-                    )}
-                  </button>
+                    <button
+                      className="st-recent-btn"
+                      title={ws}
+                      onClick={() => onChangeWorkspace(ws)}
+                    >
+                      <span
+                        className="st-recent-dot"
+                        style={{ backgroundColor: accent.dot }}
+                        aria-hidden="true"
+                      />
+                      <span className="st-recent-meta">
+                        <span className="st-recent-name">{title}</span>
+                        {parentPath && <span className="st-recent-parent">{parentPath}</span>}
+                      </span>
+                    </button>
+                    <button
+                      className="st-recent-del"
+                      title="从最近记录移除"
+                      onClick={() => onRemoveRecentWorkspace(ws)}
+                      aria-label="移除最近课程"
+                    >
+                      <IconClose size={12} />
+                    </button>
+                  </div>
                 );
               })}
             </div>
-          ))
+          </div>
         )}
-      </div>
-    </aside>
+
+        {files.length > 0 && (
+          <div className="st-drawer-controls">
+            <div className="st-search-wrap">
+              <IconSearch size={13} className="st-search-icon" />
+              <input
+                className="st-input"
+                placeholder="筛选课件名称..."
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              />
+            </div>
+            <button
+              className={`st-btn st-full-btn ${
+                glossaryStatus?.status === 'ready'
+                  ? 'st-glossary-btn is-ready'
+                  : glossaryStatus?.status === 'stale'
+                    ? 'st-glossary-btn is-stale'
+                    : 'st-btn-accent'
+              }`}
+              onClick={onTriggerGlossary}
+              disabled={glossaryBusy}
+              title="通读课件大纲，自动归类学科并生成/更新本课热词库"
+            >
+              {glossaryBusy ? (
+                <>
+                  <IconSpinner size={13} />
+                  <span>正在生成热词库…</span>
+                </>
+              ) : glossaryStatus?.status === 'stale' ? (
+                <>
+                  <IconRefresh size={13} />
+                  <span>增量更新热词库 (+{glossaryStatus.changedFileCount}讲)</span>
+                </>
+              ) : glossaryStatus?.status === 'ready' ? (
+                <>
+                  <IconCheckCircle size={13} />
+                  <span>热词库已就绪 ({glossaryStatus.termCount}词)</span>
+                </>
+              ) : (
+                <>
+                  <IconSparkles size={13} />
+                  <span>通读全课 &amp; 生成热词库</span>
+                </>
+              )}
+            </button>
+          </div>
+        )}
+
+        <div className="st-file-list">
+          {loading && files.length === 0 ? (
+            <div className="st-empty-hint">正在扫描课程课件…</div>
+          ) : grouped.length === 0 ? (
+            <div className="st-empty-hint">
+              当前目录未发现 PPTX / PPT / PDF 课件。
+              <br />
+              点击上方「选择课件文件夹」自由浏览并切换目录。
+            </div>
+          ) : (
+            grouped.map(([folder, items]) => (
+              <div key={folder} className="st-folder-group">
+                {grouped.length > 1 && <div className="st-folder-name">{folder}</div>}
+                {items.map((file) => {
+                  const isActive = activeFilePath === file.relativePath;
+                  return (
+                    <button
+                      key={file.fileHash}
+                      className={`st-file-item ${isActive ? 'is-active' : ''}`}
+                      onClick={() => onSelectFile(file)}
+                      title={file.relativePath}
+                    >
+                      <span className={`st-kind-tag is-${file.kind}`}>
+                        {file.kind.toUpperCase()}
+                      </span>
+                      <span className="st-file-name">{file.name}</span>
+                      {typeof file.pageCount === 'number' && file.pageCount > 0 && (
+                        <span className="st-page-count">{file.pageCount}p</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ))
+          )}
+        </div>
+      </aside>
     </>
   );
 }

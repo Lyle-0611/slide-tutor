@@ -1,5 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { GlossaryEntry, HighlightColor } from '../../shared/types';
+import {
+  IconBolt,
+  IconBook,
+  IconClose,
+  IconMessage,
+  IconPaperclip,
+  IconSend,
+  IconSparkles,
+  IconTranslate,
+  IconTrash,
+} from './Icons';
 
 export interface PopoverAnchor {
   x: number;
@@ -85,9 +96,9 @@ export function SelectionPopover({
 
   if (!anchor) return null;
 
-  const maxLeft = Math.max(12, window.innerWidth - (askOpen ? 410 : 380));
+  const maxLeft = Math.max(12, window.innerWidth - (askOpen ? 420 : 395));
   const clampedLeft = Math.max(12, Math.min(anchor.x, maxLeft));
-  const clampedTop = Math.max(48, Math.min(anchor.y, window.innerHeight - (askOpen ? 148 : 92)));
+  const clampedTop = Math.max(50, Math.min(anchor.y, window.innerHeight - (askOpen ? 152 : 96)));
 
   return (
     <div
@@ -100,7 +111,10 @@ export function SelectionPopover({
     >
       {matchedTerms.length > 0 && (
         <div className="st-glossary-instant" title="0ms 本地课程术语表匹配">
-          <span className="st-gi-badge">术语</span>
+          <span className="st-gi-badge">
+            <IconBook size={11} />
+            <span>术语</span>
+          </span>
           <div className="st-gi-items">
             {matchedTerms.map((m) => (
               <span key={m.term} className="st-gi-item">
@@ -120,10 +134,12 @@ export function SelectionPopover({
               onClick={onFastTranslate}
               title="阅读器内 1 秒就地气泡翻译，不刷屏左侧对话"
             >
-              ⚡ {anchor.mode === 'region' ? '秒译图' : '秒译'}
+              <IconBolt size={13} />
+              <span>{anchor.mode === 'region' ? '秒译图' : '秒译'}</span>
             </button>
             <button className="st-pop-btn" onClick={onFastExplain} title="阅读器内快速简明解读">
-              ⚡ 快解
+              <IconSparkles size={13} />
+              <span>快解</span>
             </button>
             {canMessage && (
               <button
@@ -131,7 +147,7 @@ export function SelectionPopover({
                 onClick={onExplain}
                 title="发送给左侧 Antigravity 智能体做深度推导/跨页讲解（带可视进度提示）"
               >
-                深度讲
+                <span>深度讲</span>
               </button>
             )}
           </>
@@ -143,13 +159,15 @@ export function SelectionPopover({
               title={
                 anchor.mode === 'region'
                   ? '发送高清截图给智能体按视觉结构精译'
-                  : '单回合极速纯文本精译（也可在设置中配置 ⚡ 秒译气泡）'
+                  : '单回合极速纯文本精译（也可在设置中配置秒译气泡）'
               }
             >
-              {anchor.mode === 'region' ? '视觉精译' : '译'}
+              <IconTranslate size={13} />
+              <span>{anchor.mode === 'region' ? '视觉精译' : '译'}</span>
             </button>
             <button className="st-pop-btn" onClick={onExplain}>
-              {anchor.mode === 'region' ? '解公式/图' : '深度讲'}
+              <IconSparkles size={13} />
+              <span>{anchor.mode === 'region' ? '解公式/图' : '深度讲'}</span>
             </button>
           </>
         ) : (
@@ -158,13 +176,14 @@ export function SelectionPopover({
             onClick={onOpenFastSettings}
             title="全屏居中模式下，配置极速翻译通道即可实现 1 秒就地气泡翻译"
           >
-            ⚡ 配置秒译气泡
+            <IconBolt size={13} />
+            <span>配置秒译气泡</span>
           </button>
         )}
 
         {(canMessage || canContext) && (
           <button
-            className={`st-pop-btn ${askOpen ? 'st-pop-primary' : ''}`}
+            className={`st-pop-btn ${askOpen ? 'is-active' : ''}`}
             onClick={() => {
               if (canMessage) {
                 setAskOpen((v) => !v);
@@ -174,7 +193,8 @@ export function SelectionPopover({
             }}
             title="就地输入追问直接发给 Antigravity 智能体，或挂入左侧输入框"
           >
-            追问
+            <IconMessage size={13} />
+            <span>追问</span>
           </button>
         )}
 
@@ -188,6 +208,7 @@ export function SelectionPopover({
                   className="st-hl-dot"
                   style={{ backgroundColor: c.hex }}
                   title={c.label}
+                  aria-label={c.label}
                   onClick={() => onHighlightColor(c.key)}
                 />
               ))}
@@ -196,13 +217,17 @@ export function SelectionPopover({
         )}
 
         {anchor.mode === 'highlight' && (
-          <button className="st-pop-btn st-pop-danger" onClick={onDeleteHighlight}>
-            删
+          <button
+            className="st-pop-btn st-pop-danger"
+            onClick={onDeleteHighlight}
+            title="删除荧光笔标记"
+          >
+            <IconTrash size={13} />
           </button>
         )}
 
-        <button className="st-pop-close" onClick={onClose} title="关闭">
-          ×
+        <button className="st-pop-close" onClick={onClose} title="关闭" aria-label="关闭操作栏">
+          <IconClose size={13} />
         </button>
       </div>
 
@@ -220,10 +245,11 @@ export function SelectionPopover({
             className="st-input"
             value={questionDraft}
             onChange={(e) => setQuestionDraft(e.target.value)}
-            placeholder="输入追问（如：这步怎么推的？），Enter 直接发送…"
+            placeholder="输入追问（如：这步怎么推的？），Enter 发送…"
           />
           <button className="st-btn st-btn-primary" type="submit" disabled={!questionDraft.trim()}>
-            发送
+            <IconSend size={12.5} />
+            <span>发送</span>
           </button>
           {canContext && (
             <button
@@ -232,7 +258,8 @@ export function SelectionPopover({
               onClick={onAttachContext}
               title="仅把选区挂到左侧对话输入框"
             >
-              挂左栏
+              <IconPaperclip size={12.5} />
+              <span>挂左栏</span>
             </button>
           )}
         </form>

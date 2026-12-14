@@ -16,6 +16,7 @@ import type {
   SubjectPreset,
 } from '../shared/types';
 import { AgentProgressBar, type AgentProgressState } from './components/AgentProgressBar';
+import { IconAlert, IconClose, IconCrop } from './components/Icons';
 import { FileDrawer } from './components/FileDrawer';
 import { QuickBubble, type QuickBubbleState } from './components/QuickBubble';
 import { SettingsModal, type SettingsTab } from './components/SettingsModal';
@@ -1006,16 +1007,24 @@ export function AppRoot() {
 
       {(connectError || errorBanner) && (
         <div className="st-error-banner">
-          <span>{connectError || errorBanner}</span>
-          <button className="st-icon-btn" onClick={() => setErrorBanner(null)}>
-            ×
+          <span className="st-error-banner-msg">
+            <IconAlert size={14} />
+            <span>{connectError || errorBanner}</span>
+          </span>
+          <button
+            className="st-icon-btn"
+            onClick={() => setErrorBanner(null)}
+            aria-label="关闭错误提示"
+          >
+            <IconClose size={14} />
           </button>
         </div>
       )}
 
       {snipMode && (
         <div className="st-snip-banner">
-          框选模式已开启：请在页面上拖拽框选公式、图表或表格（按 Esc 退出）
+          <IconCrop size={14} />
+          <span>框选模式已开启：请在页面上拖拽框选公式、图表或表格（按 Esc 退出）</span>
         </div>
       )}
 

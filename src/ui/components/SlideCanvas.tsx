@@ -11,6 +11,13 @@ import {
 } from '../lib/pdfTextLayer';
 import { HighlightLayer, hitTestHighlight } from './HighlightLayer';
 import { SelectionPopover, type PopoverAnchor } from './SelectionPopover';
+import {
+  IconBook,
+  IconChevronLeft,
+  IconChevronRight,
+  IconFolder,
+  IconSpinner,
+} from './Icons';
 import type { FitMode } from './Toolbar';
 
 // CSP-safe in-thread PDF.js worker (zero new Worker() / zero external script fetches)
@@ -483,11 +490,14 @@ export const SlideCanvas = React.forwardRef<SlideCanvasHandle, SlideCanvasProps>
       >
       {!pdfDoc ? (
         <div className="st-empty-stage">
-          <div className="st-empty-title">课件学习助手</div>
-          <p>
+          <div className="st-empty-logo">
+            <IconBook size={22} />
+          </div>
+          <div className="st-empty-title">多语言课件阅读助手</div>
+          <p className="st-empty-desc">
             {hasFiles
-              ? '请从左侧课件列表点击一份 PPTX / PPT / PDF 课件开始阅读。'
-              : '点击下方按钮直接选择你的课程文件夹，自动加载其中的 PPTX / PPT / PDF 课件。'}
+              ? '请从左侧课件目录选择一份 PPTX / PPT / PDF 课件开始沉浸阅读。'
+              : '选择本地课程目录，自动转换并高保真渲染 PPTX / PPT / PDF 课件。'}
           </p>
           {!hasFiles && (
             <button
@@ -495,12 +505,36 @@ export const SlideCanvas = React.forwardRef<SlideCanvasHandle, SlideCanvasProps>
               onClick={onPickFolder}
               disabled={pickingFolder}
             >
-              {pickingFolder ? '正在打开文件夹选择框…' : '📁 选择课程课件文件夹'}
+              {pickingFolder ? <IconSpinner size={14} /> : <IconFolder size={14} />}
+              <span>{pickingFolder ? '正在打开文件夹选择框…' : '选择课程课件文件夹'}</span>
             </button>
           )}
-          <p className="st-empty-sub">
-            操作：左键单击/方向键下翻 · 右键单击上翻 · <kbd>&lt;</kbd>/<kbd>&gt;</kbd> 切上/下份课件 · 划词秒译/荧光笔 · <kbd>Alt</kbd>+拖拽框选公式图表
-          </p>
+          <div className="st-empty-shortcuts">
+            <div className="st-shortcut-chip">
+              <span>翻页</span>
+              <span>
+                <kbd>←</kbd> <kbd>→</kbd> / 左右键单击
+              </span>
+            </div>
+            <div className="st-shortcut-chip">
+              <span>切换课件</span>
+              <span>
+                <kbd>&lt;</kbd> / <kbd>&gt;</kbd>
+              </span>
+            </div>
+            <div className="st-shortcut-chip">
+              <span>框选公式图表</span>
+              <span>
+                <kbd>Alt</kbd> + 拖拽
+              </span>
+            </div>
+            <div className="st-shortcut-chip">
+              <span>页面缩放</span>
+              <span>
+                <kbd>Ctrl</kbd> + 滚轮
+              </span>
+            </div>
+          </div>
         </div>
       ) : (
         <div
@@ -699,37 +733,47 @@ export const SlideCanvas = React.forwardRef<SlideCanvasHandle, SlideCanvasProps>
             disabled={page <= 1}
             onClick={() => onGoToPage(page - 1)}
             title="上一页 (← / 右键单击)"
+            aria-label="上一页"
           >
-            ‹
+            <IconChevronLeft size={18} />
           </button>
           <button
             className="st-edge-nav is-right"
             disabled={page >= numPages}
             onClick={() => onGoToPage(page + 1)}
             title="下一页 (→ / Space / 左键单击)"
+            aria-label="下一页"
           >
-            ›
+            <IconChevronRight size={18} />
           </button>
 
-          {/* Compact bottom interactive page scrubber */}
+          {/* Precision bottom interactive page scrubber */}
           <div className="st-scrubber">
             <button
               className="st-icon-btn"
               disabled={page <= 1}
               onClick={() => onGoToPage(page - 1)}
               title="上一页"
+              aria-label="上一页"
             >
-              ‹
+              <IconChevronLeft size={14} />
             </button>
-            <input
-              type="range"
-              className="st-scrubber-range"
-              min={1}
-              max={numPages}
-              value={page}
-              onChange={(e) => onGoToPage(parseInt(e.target.value, 10))}
-              aria-label="拖动快速切换页码"
-            />
+            <div className="st-scrubber-track-wrap">
+              <input
+                type="range"
+                className="st-scrubber-range"
+                min={1}
+                max={numPages}
+                value={page}
+                style={
+                  {
+                    '--scrubber-pct': `${numPages > 1 ? ((page - 1) / (numPages - 1)) * 100 : 0}%`,
+                  } as React.CSSProperties
+                }
+                onChange={(e) => onGoToPage(parseInt(e.target.value, 10))}
+                aria-label="拖动快速切换页码"
+              />
+            </div>
             <span className="st-scrubber-label">
               {page} / {numPages}
             </span>
@@ -738,8 +782,9 @@ export const SlideCanvas = React.forwardRef<SlideCanvasHandle, SlideCanvasProps>
               disabled={page >= numPages}
               onClick={() => onGoToPage(page + 1)}
               title="下一页"
+              aria-label="下一页"
             >
-              ›
+              <IconChevronRight size={14} />
             </button>
           </div>
         </>
