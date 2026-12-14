@@ -2298,8 +2298,7 @@ select.st-input {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Extra bottom safe padding prevents overlap with host bottom floating composer */
-  padding: 20px 20px 64px;
+  padding: 20px;
   animation: st-fade-in 140ms ease;
 }
 
@@ -3359,7 +3358,7 @@ select.st-input {
 
 @media (max-width: 720px) {
   .st-modal-backdrop {
-    padding: 12px 12px 56px;
+    padding: 12px;
   }
   .st-fast-grid {
     grid-template-columns: 1fr;

@@ -474,7 +474,7 @@ server.registerTool(
       },
       'com.google.antigravity/ui': {
         entrypoints: [
-          { type: 'aux_pane', title: '课件学习助手' },
+          { type: 'aux_pane', title: '课件学习助手', hideFloatingComposer: true },
           { type: 'global', title: '课件学习助手' },
         ],
       },

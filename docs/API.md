@@ -19,7 +19,7 @@
 
 | 工具名 | 参数摘要 | 职责 |
 | --- | --- | --- |
-| `open_slide_reader` | `workspacePath?`, `filePath?`, `page?`, `highlightText?` | 声明 `aux_pane` 与 `global` 双入口；打开阅读器或反控阅读器跳转至指定课件与页码 |
+| `open_slide_reader` | `workspacePath?`, `filePath?`, `page?`, `highlightText?` | 声明 `aux_pane`（含 `hideFloatingComposer: true`，仅在当前插件页隐藏底部悬浮输入条）与 `global` 双入口；打开阅读器或反控阅读器跳转至指定课件与页码 |
 | `list_course_files` | `workspacePath?` | 列出当前课程目录中所有 `.pptx/.ppt/.pdf` 课件与页数 |
 | `get_course_outline` | `workspacePath?`, `filePath?` | 返回逐页标题大纲与备注标记，供全课通读（避免消耗海量 Token 硬读全文） |
 | `read_slides` | `filePath`, `startPage=1`, `endPage?`, `workspacePath?` | 按页码区间读取单份课件正文与演讲者备注 |
