@@ -383,3 +383,37 @@ export function IconAlert({ size = 14, className, strokeWidth = 1.8 }: IconProps
     </svg>
   );
 }
+
+export function IconSun({ size = 14, className, strokeWidth = 1.75 }: IconProps) {
+  return (
+    <svg {...baseProps(size, strokeWidth, className)}>
+      <circle cx="12" cy="12" r="4.2" />
+      <line x1="12" y1="2.5" x2="12" y2="4.8" />
+      <line x1="12" y1="19.2" x2="12" y2="21.5" />
+      <line x1="4.9" y1="4.9" x2="6.6" y2="6.6" />
+      <line x1="17.4" y1="17.4" x2="19.1" y2="19.1" />
+      <line x1="2.5" y1="12" x2="4.8" y2="12" />
+      <line x1="19.2" y1="12" x2="21.5" y2="12" />
+      <line x1="4.9" y1="19.1" x2="6.6" y2="17.4" />
+      <line x1="17.4" y1="6.6" x2="19.1" y2="4.9" />
+    </svg>
+  );
+}
+
+export function IconMoon({ size = 14, className, strokeWidth = 1.75 }: IconProps) {
+  return (
+    <svg {...baseProps(size, strokeWidth, className)}>
+      <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z" />
+    </svg>
+  );
+}
+
+export function IconMonitor({ size = 14, className, strokeWidth = 1.75 }: IconProps) {
+  return (
+    <svg {...baseProps(size, strokeWidth, className)}>
+      <rect x="2.5" y="4" width="19" height="12.5" rx="2.2" />
+      <line x1="8" y1="20" x2="16" y2="20" />
+      <line x1="12" y1="16.5" x2="12" y2="20" />
+    </svg>
+  );
+}

@@ -21,14 +21,18 @@ import {
   IconLayers,
   IconLink,
   IconMerge,
+  IconMonitor,
+  IconMoon,
   IconPlus,
   IconRefresh,
   IconSearch,
   IconSparkles,
   IconSpinner,
+  IconSun,
   IconTerminal,
   IconTrash,
 } from './Icons';
+import type { ThemeMode } from './Toolbar';
 
 export type SettingsTab = 'prompts' | 'presets' | 'glossary' | 'fast-llm';
 
@@ -58,6 +62,8 @@ interface SettingsModalProps {
   ) => Promise<{ ok: boolean; text: string; latencyMs: number; error?: string }>;
   onAutoGenerateGlossary: (incremental?: boolean) => void;
   onFastGenerateGlossary: (incremental?: boolean) => void;
+  themeMode: ThemeMode;
+  onChangeThemeMode: (mode: ThemeMode) => void;
 }
 
 const LIB_DOT_COLORS = [
@@ -208,6 +214,8 @@ export function SettingsModal({
   onTestFastLlm,
   onAutoGenerateGlossary,
   onFastGenerateGlossary,
+  themeMode,
+  onChangeThemeMode,
 }: SettingsModalProps) {
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [selectedPromptKey, setSelectedPromptKey] =
@@ -412,6 +420,32 @@ export function SettingsModal({
                 <span>{statusMsg}</span>
               </span>
             )}
+            <div className="st-theme-seg" role="group" aria-label="界面外观主题">
+              <button
+                className={`st-theme-seg-btn ${themeMode === 'system' ? 'is-active' : ''}`}
+                onClick={() => onChangeThemeMode('system')}
+                title="跟随系统主题"
+                aria-label="跟随系统主题"
+              >
+                <IconMonitor size={13} />
+              </button>
+              <button
+                className={`st-theme-seg-btn ${themeMode === 'light' ? 'is-active' : ''}`}
+                onClick={() => onChangeThemeMode('light')}
+                title="浅色模式"
+                aria-label="浅色模式"
+              >
+                <IconSun size={13} />
+              </button>
+              <button
+                className={`st-theme-seg-btn ${themeMode === 'dark' ? 'is-active' : ''}`}
+                onClick={() => onChangeThemeMode('dark')}
+                title="深色模式"
+                aria-label="深色模式"
+              >
+                <IconMoon size={13} />
+              </button>
+            </div>
             <button className="st-icon-btn" onClick={onClose} title="关闭" aria-label="关闭设置">
               <IconClose size={15} />
             </button>
@@ -1019,7 +1053,7 @@ export function SettingsModal({
                       />
                     </div>
                     <button
-                      className="st-btn st-btn-lg st-mono"
+                      className="st-btn st-btn-lg st-sort-btn"
                       title="切换字母排序"
                       onClick={() => setGlossarySort((s) => (s === 'asc' ? 'desc' : 'asc'))}
                     >

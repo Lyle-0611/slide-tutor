@@ -11,6 +11,8 @@ import {
   IconCrop,
   IconLink,
   IconMinus,
+  IconMonitor,
+  IconMoon,
   IconMoreHorizontal,
   IconPlus,
   IconRefresh,
@@ -18,10 +20,12 @@ import {
   IconSliders,
   IconSparkles,
   IconSpinner,
+  IconSun,
   IconTranslate,
 } from './Icons';
 
 export type FitMode = 'width' | 'page' | 'custom';
+export type ThemeMode = 'system' | 'light' | 'dark';
 
 interface ToolbarProps {
   drawerOpen: boolean;
@@ -58,6 +62,8 @@ interface ToolbarProps {
   hasFastLlm: boolean;
   busyLabel: string | null;
   activePresetName?: string;
+  themeMode: ThemeMode;
+  onCycleThemeMode: () => void;
 }
 
 export function Toolbar({
@@ -95,6 +101,8 @@ export function Toolbar({
   hasFastLlm,
   busyLabel,
   activePresetName,
+  themeMode,
+  onCycleThemeMode,
 }: ToolbarProps) {
   const [pageInput, setPageInput] = useState(String(page));
   const [moreOpen, setMoreOpen] = useState(false);
@@ -170,6 +178,25 @@ export function Toolbar({
     setGlossaryMenuOpen((v) => !v);
   };
 
+  const themeLabel =
+    themeMode === 'light' ? '浅色' : themeMode === 'dark' ? '深色' : '跟随系统';
+  const themeIcon =
+    themeMode === 'light' ? (
+      <IconSun size={14} />
+    ) : themeMode === 'dark' ? (
+      <IconMoon size={14} />
+    ) : (
+      <IconMonitor size={14} />
+    );
+
+  const compactGlossaryText = glossaryBusy
+    ? '…'
+    : gState === 'stale'
+      ? `+${changedCount}`
+      : gState === 'ready'
+        ? `${termCount}`
+        : '';
+
   return (
     <header className="st-toolbar">
       <div className="st-toolbar-left">
@@ -183,7 +210,6 @@ export function Toolbar({
         </button>
 
         <div className="st-file-pill">
-          {fileName && <span className="st-file-pill-dot" aria-hidden="true" />}
           <span className="st-toolbar-filename" title={fileName || '课件学习助手'}>
             {fileName || '课件学习助手'}
           </span>
@@ -335,6 +361,9 @@ export function Toolbar({
             >
               {glossaryIcon}
               <span className="st-glossary-btn-text">{glossaryLabel}</span>
+              {compactGlossaryText && (
+                <span className="st-glossary-btn-count-compact">{compactGlossaryText}</span>
+              )}
             </button>
 
             {glossaryMenuOpen && (
@@ -445,6 +474,15 @@ export function Toolbar({
         )}
 
         <button
+          className="st-icon-btn st-theme-btn"
+          onClick={onCycleThemeMode}
+          title={`外观主题：${themeLabel}（点击切换 跟随系统 / 浅色 / 深色）`}
+          aria-label={`切换主题，当前为${themeLabel}`}
+        >
+          {themeIcon}
+        </button>
+
+        <button
           className="st-chip-btn st-preset-btn"
           onClick={onOpenSettings}
           title="极速气泡翻译、提示词热编辑、学科预设与本课术语表"
@@ -511,6 +549,15 @@ export function Toolbar({
                   <span className={`st-toggle-pill ${clickToFlip ? 'is-on' : ''}`}>
                     {clickToFlip ? '开' : '关'}
                   </span>
+                </button>
+                <button
+                  className="st-more-item"
+                  onClick={() => {
+                    onCycleThemeMode();
+                  }}
+                >
+                  <span>外观主题</span>
+                  <span className="st-toggle-pill">{themeLabel}</span>
                 </button>
                 {canMessage && (
                   <>
