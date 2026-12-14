@@ -14,7 +14,7 @@
 [![Protocol](https://img.shields.io/badge/protocol-MCP%20Apps%20(SEP--1865)-10b981?style=flat-square)](docs/API.md)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
-[快速安装](#-一键安装与更新) · [核心能力](#-核心能力) · [总体架构](docs/ARCHITECTURE.md) · [接口契约](docs/API.md) · [开发规范 (HUMANS)](HUMANS.md) · [Agent 规范](AGENTS.md) · [决策记录 (ADR)](docs/decisions/)
+[界面演示](#界面演示) · [快速安装](#一键安装与更新) · [核心能力](#核心能力) · [总体架构](docs/ARCHITECTURE.md) · [接口契约](docs/API.md) · [开发规范 (HUMANS)](HUMANS.md) · [Agent 规范](AGENTS.md) · [决策记录 (ADR)](docs/decisions/)
 
 </div>
 
@@ -28,6 +28,34 @@
 3. **快慢需求割裂**：查一个词只想 0.8 秒就地扫一眼，遇到整页复杂推导才需要多模态智能体深度拆解。
 
 **多语言课件阅读助手（Slide Tutor）** 把「高保真课件阅读器 + 0ms 术语匹配 + 离线 KaTeX 极速气泡 + Antigravity 多模态智能体」融合进同一个原生桌面面板里，让你边翻课件边学习，同时把整门课的专业热词自动沉淀成人类可读的 Markdown 复习表。
+
+---
+
+## 界面演示
+
+### 1. 极速气泡 + 离线 KaTeX 数学公式渲染（秒出直觉与公式要点）
+> 可自由拖动、缩放宽高、调节字号、固定对比阅读，并支持一键「转给智能体深挖」或切换 Markdown 源码视图。
+
+![极速气泡与离线 KaTeX 数学公式渲染](docs/assets/demo-quick-bubble-katex.jpg)
+
+### 2. 精准划词 + 0ms 本地术语瞬显 + 4 色荧光笔
+> 选中文本瞬间匹配当前课程术语表（`信息熵 (Entropy)`），就地提供 `⚡ 秒译`、`⚡ 快解`、`深度讲`、`追问` 与 4 色荧光笔标记。
+
+![划词 0ms 本地术语提示与交互浮条](docs/assets/demo-selection-glossary.png)
+
+### 3. 全盘课程 Markdown 热词库双栏总览
+> 数据与缓存物理分离：每门课对应 `D:\SlideTutorData\热词库\` 下一份干净的 `.md` 表格，支持跨课共用/合并、双击行内编辑、外部编辑器热生效及一键在资源管理器定位。
+
+![全盘课程 Markdown 热词库总览](docs/assets/demo-glossary-manager.jpg)
+
+<details>
+<summary><b>点击展开：极速气泡翻译通道一键配置界面（DeepSeek / 硅基流动 / Gemini Flash / 本地 Ollama）</b></summary>
+
+<br/>
+
+![极速气泡翻译通道配置](docs/assets/demo-fast-llm-settings.jpg)
+
+</details>
 
 ---
 
