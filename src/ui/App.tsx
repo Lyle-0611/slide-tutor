@@ -16,11 +16,12 @@ import type {
   SubjectPreset,
 } from '../shared/types';
 import { AgentProgressBar, type AgentProgressState } from './components/AgentProgressBar';
+import { IconAlert, IconClose, IconCrop } from './components/Icons';
 import { FileDrawer } from './components/FileDrawer';
 import { QuickBubble, type QuickBubbleState } from './components/QuickBubble';
 import { SettingsModal, type SettingsTab } from './components/SettingsModal';
 import { SlideCanvas, type SlideCanvasHandle } from './components/SlideCanvas';
-import { Toolbar, type FitMode } from './components/Toolbar';
+import { Toolbar, type FitMode, type ThemeMode } from './components/Toolbar';
 import { useMcpApp } from './hooks/useMcpApp';
 
 function base64ToUint8Array(base64: string): Uint8Array {
@@ -85,6 +86,29 @@ export function AppRoot() {
   const [busyLabel, setBusyLabel] = useState<string | null>(null);
   const [glossaryBusy, setGlossaryBusy] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
+    try {
+      const saved = window.localStorage.getItem('slide-tutor-theme-mode');
+      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+    } catch {
+      // ignore storage restriction
+    }
+    return 'system';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (themeMode === 'system') {
+      root.removeAttribute('data-theme');
+    } else {
+      root.setAttribute('data-theme', themeMode);
+    }
+    try {
+      window.localStorage.setItem('slide-tutor-theme-mode', themeMode);
+    } catch {
+      // ignore storage restriction
+    }
+  }, [themeMode]);
 
   const canvasRef = useRef<SlideCanvasHandle | null>(null);
   const pendingNavRef = useRef<OpenSlideReaderPayload | null>(null);
@@ -114,6 +138,15 @@ export function AppRoot() {
       setSwitchToast((cur) => (cur === msg ? null : cur));
     }, 2200);
   }, []);
+
+  const cycleThemeMode = useCallback(() => {
+    setThemeMode((prev) => {
+      const next: ThemeMode = prev === 'system' ? 'light' : prev === 'light' ? 'dark' : 'system';
+      const label = next === 'light' ? '浅色模式' : next === 'dark' ? '深色模式' : '跟随系统';
+      showToast(`外观已切换为：${label}`);
+      return next;
+    });
+  }, [showToast]);
 
   const loadConfig = useCallback(
     async (ws?: string, lite = false) => {
@@ -1002,20 +1035,30 @@ export function AppRoot() {
         hasFastLlm={hasFastLlm}
         busyLabel={busyLabel}
         activePresetName={activePresetName}
+        themeMode={themeMode}
+        onCycleThemeMode={cycleThemeMode}
       />
 
       {(connectError || errorBanner) && (
         <div className="st-error-banner">
-          <span>{connectError || errorBanner}</span>
-          <button className="st-icon-btn" onClick={() => setErrorBanner(null)}>
-            ×
+          <span className="st-error-banner-msg">
+            <IconAlert size={14} />
+            <span>{connectError || errorBanner}</span>
+          </span>
+          <button
+            className="st-icon-btn"
+            onClick={() => setErrorBanner(null)}
+            aria-label="关闭错误提示"
+          >
+            <IconClose size={14} />
           </button>
         </div>
       )}
 
       {snipMode && (
         <div className="st-snip-banner">
-          框选模式已开启：请在页面上拖拽框选公式、图表或表格（按 Esc 退出）
+          <IconCrop size={14} />
+          <span>框选模式已开启：请在页面上拖拽框选公式、图表或表格（按 Esc 退出）</span>
         </div>
       )}
 
@@ -1269,6 +1312,8 @@ export function AppRoot() {
         }}
         onAutoGenerateGlossary={(inc) => handleCourseOverview(inc)}
         onFastGenerateGlossary={(inc) => handleFastGenerateGlossary(inc)}
+        themeMode={themeMode}
+        onChangeThemeMode={(mode) => setThemeMode(mode)}
       />
     </div>
   );
