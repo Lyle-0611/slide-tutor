@@ -33,27 +33,34 @@
 
 ## 界面演示
 
-### 1. 极速气泡 + 离线 KaTeX 数学公式渲染（秒出直觉与公式要点）
-> 可自由拖动、缩放宽高、调节字号、固定对比阅读，并支持一键「转给智能体深挖」或切换 Markdown 源码视图。
+### 1. 极速气泡 + 离线 KaTeX 数学公式渲染（浅色模式）
+> 可自由拖动、缩放宽高、调节字号、固定对比阅读，并支持一键「转给智能体深挖」或切换 Markdown 源码视图；支持主动切换**跟随系统 / 浅色 / 深色**三态外观。
 
-![极速气泡与离线 KaTeX 数学公式渲染](docs/assets/demo-quick-bubble-katex.jpg)
+![极速气泡与离线 KaTeX 数学公式渲染](docs/assets/demo-quick-bubble-katex.png)
 
-### 2. 精准划词 + 0ms 本地术语瞬显 + 4 色荧光笔
-> 选中文本瞬间匹配当前课程术语表（`信息熵 (Entropy)`），就地提供 `⚡ 秒译`、`⚡ 快解`、`深度讲`、`追问` 与 4 色荧光笔标记。
+### 2. 精准划词 + 0ms 本地术语瞬显 + 4 色荧光笔（深色模式）
+> 选中文本瞬间匹配当前课程术语表（`信息熵 (Entropy)`），就地提供 `秒译`、`快解`、`深度讲`、`追问` 与 4 色荧光笔标记，最大化辅助栏自动隐藏底部悬浮聊天框，视野纯净无遮挡。
 
 ![划词 0ms 本地术语提示与交互浮条](docs/assets/demo-selection-glossary.png)
 
 ### 3. 全盘课程 Markdown 热词库双栏总览
 > 数据与缓存物理分离：每门课对应 `D:\SlideTutorData\热词库\` 下一份干净的 `.md` 表格，支持跨课共用/合并、双击行内编辑、外部编辑器热生效及一键在资源管理器定位。
 
-![全盘课程 Markdown 热词库总览](docs/assets/demo-glossary-manager.jpg)
+![全盘课程 Markdown 热词库总览](docs/assets/demo-glossary-manager.png)
 
 <details>
-<summary><b>点击展开：极速气泡翻译通道一键配置界面（DeepSeek / 硅基流动 / Gemini Flash / 本地 Ollama）</b></summary>
+<summary><b>点击展开更多界面：欢迎页与多色课程抽屉 / 浅色内联追问 / 极速翻译通道一键配置</b></summary>
 
 <br/>
 
-![极速气泡翻译通道配置](docs/assets/demo-fast-llm-settings.jpg)
+#### 沉浸欢迎页 + 最近课程多色抽屉
+![沉浸欢迎页与最近课程抽屉](docs/assets/demo-welcome-drawer.png)
+
+#### 浅色模式划词就地追问（一键直发或挂入左侧对话栏）
+![浅色模式划词内联追问](docs/assets/demo-selection-light-ask.png)
+
+#### 极速气泡翻译通道一键配置（DeepSeek / 硅基流动 / Gemini Flash / 本地 Ollama）
+![极速气泡翻译通道配置](docs/assets/demo-fast-llm-settings.png)
 
 </details>
 
@@ -61,7 +68,7 @@
 
 ## 核心能力
 
-- **双模式原生居中阅读**：同时提供左侧边栏 **`global` 全屏居中模式** 与右侧 **`aux_pane` 分屏伴读模式**，自动记忆并同步上次阅读的课件与页码；课件目录在打开文档后自动切为悬浮抽屉，不挤压居中视野。
+- **双模式原生居中阅读 + 三态外观主题**：同时提供左侧边栏 **`global` 全屏居中模式** 与右侧 **`aux_pane` 分屏伴读模式**（最大化辅助栏自动隐藏底部悬浮聊天框，视野纯净），自动记忆并同步上次阅读的课件与页码；内置**跟随系统 / 浅色 / 深色**主动外观切换，窄分屏顶栏按容器宽度渐进折叠零挤压。
 - **WPS / PowerPoint / LibreOffice 无感转高保真 PDF**：自动按 `WPS COM (kwpp.Application)` → `PowerPoint COM` → `LibreOffice` 顺序探测，拷贝临时副本后台无窗口只读转换（绝不干扰正在使用的 WPS 主程序），转完即缓存。
 - **快慢双轨翻译 + 本地 KaTeX 数学公式渲染**：
   - **0ms 本地热词瞬显**：划词或框选命中当前课程术语表时，浮条 0 毫秒本地直出中文译名；
